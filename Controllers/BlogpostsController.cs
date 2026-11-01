@@ -8,9 +8,9 @@ namespace PortfolioBackend.Controllers;
 [Route("api/[controller]")]
 public class BlogpostsController : ControllerBase
 {
-    private readonly IBlogpostService _blogpostService;
+    private readonly BlogpostService _blogpostService;
 
-    public BlogpostsController(IBlogpostService blogpostService)
+    public BlogpostsController(BlogpostService blogpostService)
     {
         _blogpostService = blogpostService;
     }

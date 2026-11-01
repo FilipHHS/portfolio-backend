@@ -5,7 +5,7 @@ using PortfolioBackend.Models;
 
 namespace PortfolioBackend.Services;
 
-public class BlogpostService : IBlogpostService
+public class BlogpostService
 {
     private readonly AppDbContext _context;
 

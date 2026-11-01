@@ -8,9 +8,9 @@ namespace PortfolioBackend.Controllers;
 [Route("api/[controller]")]
 public class ProjectsController : ControllerBase
 {
-    private readonly IProjectService _projectService;
+    private readonly ProjectService _projectService;
 
-    public ProjectsController(IProjectService projectService)
+    public ProjectsController(ProjectService projectService)
     {
         _projectService = projectService;
     }

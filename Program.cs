@@ -10,8 +10,8 @@ builder.Services.AddDbContext<AppDbContext>(options =>
     options.UseSqlServer(connectionString));
 
 // 2. Registreer applicatieservices via Dependency Injection
-builder.Services.AddScoped<IProjectService, ProjectService>();
-builder.Services.AddScoped<IBlogpostService, BlogpostService>();
+builder.Services.AddScoped<ProjectService>();
+builder.Services.AddScoped<BlogpostService>();
 
 // 3. Voeg controllers en Swagger services toe
 builder.Services.AddControllers();

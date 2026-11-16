@@ -1,3 +1,4 @@
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using PortfolioBackend.DTOs;
 using PortfolioBackend.Services;
@@ -15,7 +16,7 @@ public class BlogpostsController : ControllerBase
         _blogpostService = blogpostService;
     }
 
-    // 1. GET: api/blogposts
+    // 1. GET: api/blogposts (Publiek)
     [HttpGet]
     public async Task<ActionResult<IEnumerable<BlogpostResponseDto>>> GetAll()
     {
@@ -23,7 +24,7 @@ public class BlogpostsController : ControllerBase
         return Ok(blogposts);
     }
 
-    // 2. GET: api/blogposts/{id}
+    // 2. GET: api/blogposts/{id} (Publiek)
     [HttpGet("{id:int}")]
     public async Task<ActionResult<BlogpostResponseDto>> GetById(int id)
     {
@@ -36,7 +37,8 @@ public class BlogpostsController : ControllerBase
         return Ok(blogpost);
     }
 
-    // 3. POST: api/blogposts
+    // 3. POST: api/blogposts (Alleen Editor of Admin)
+    [Authorize(Policy = "CanManagePortfolio")]
     [HttpPost]
     public async Task<ActionResult<BlogpostResponseDto>> Create(CreateBlogpostDto dto)
     {
@@ -44,7 +46,8 @@ public class BlogpostsController : ControllerBase
         return CreatedAtAction(nameof(GetById), new { id = createdBlogpost.Id }, createdBlogpost);
     }
 
-    // 4. PUT: api/blogposts/{id}
+    // 4. PUT: api/blogposts/{id} (Alleen Editor of Admin)
+    [Authorize(Policy = "CanManagePortfolio")]
     [HttpPut("{id:int}")]
     public async Task<IActionResult> Update(int id, UpdateBlogpostDto dto)
     {
@@ -57,7 +60,8 @@ public class BlogpostsController : ControllerBase
         return NoContent();
     }
 
-    // 5. DELETE: api/blogposts/{id}
+    // 5. DELETE: api/blogposts/{id} (Alleen Editor of Admin)
+    [Authorize(Policy = "CanManagePortfolio")]
     [HttpDelete("{id:int}")]
     public async Task<IActionResult> Delete(int id)
     {

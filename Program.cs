@@ -53,5 +53,6 @@ app.UseHttpsRedirection();
 app.UseAuthentication();
 app.UseAuthorization();
 app.MapControllers();
+await DbSeeder.SeedAsync(app.Services, app.Configuration);
 
 app.Run();

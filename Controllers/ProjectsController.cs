@@ -1,3 +1,4 @@
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using PortfolioBackend.DTOs;
 using PortfolioBackend.Services;
@@ -15,7 +16,7 @@ public class ProjectsController : ControllerBase
         _projectService = projectService;
     }
 
-    // 1. GET: api/projects
+    // 1. GET: api/projects (Publiek)
     [HttpGet]
     public async Task<ActionResult<IEnumerable<ProjectResponseDto>>> GetAll()
     {
@@ -23,7 +24,7 @@ public class ProjectsController : ControllerBase
         return Ok(projects);
     }
 
-    // 2. GET: api/projects/{id}
+    // 2. GET: api/projects/{id} (Publiek)
     [HttpGet("{id:int}")]
     public async Task<ActionResult<ProjectResponseDto>> GetById(int id)
     {
@@ -36,7 +37,8 @@ public class ProjectsController : ControllerBase
         return Ok(project);
     }
 
-    // 3. POST: api/projects
+    // 3. POST: api/projects (Alleen Editor of Admin)
+    [Authorize(Policy = "CanManagePortfolio")]
     [HttpPost]
     public async Task<ActionResult<ProjectResponseDto>> Create(CreateProjectDto dto)
     {
@@ -44,7 +46,8 @@ public class ProjectsController : ControllerBase
         return CreatedAtAction(nameof(GetById), new { id = createdProject.Id }, createdProject);
     }
 
-    // 4. PUT: api/projects/{id}
+    // 4. PUT: api/projects/{id} (Alleen Editor of Admin)
+    [Authorize(Policy = "CanManagePortfolio")]
     [HttpPut("{id:int}")]
     public async Task<IActionResult> Update(int id, UpdateProjectDto dto)
     {
@@ -57,7 +60,8 @@ public class ProjectsController : ControllerBase
         return NoContent();
     }
 
-    // 5. DELETE: api/projects/{id}
+    // 5. DELETE: api/projects/{id} (Alleen Editor of Admin)
+    [Authorize(Policy = "CanManagePortfolio")]
     [HttpDelete("{id:int}")]
     public async Task<IActionResult> Delete(int id)
     {

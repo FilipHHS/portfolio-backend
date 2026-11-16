@@ -1,6 +1,38 @@
 @PortfolioBackend_HostAddress = http://localhost:5188
 
-GET {{PortfolioBackend_HostAddress}}/weatherforecast/
+### ===== PROJECTS =====
+
+### Alle projecten ophalen
+GET {{PortfolioBackend_HostAddress}}/api/projects
 Accept: application/json
 
-###
+### Eén project ophalen
+GET {{PortfolioBackend_HostAddress}}/api/projects/1
+Accept: application/json
+
+### Nieuw project aanmaken
+POST {{PortfolioBackend_HostAddress}}/api/projects
+Content-Type: application/json
+
+{
+  "titel": "Portfolio website",
+  "beschrijving": "Mijn persoonlijke portfolio met ASP.NET Core backend",
+  "categorie": "Web",
+  "gitHubUrl": "https://github.com/voorbeeld/portfolio",
+  "datum": "2026-10-27T00:00:00"
+}
+
+### Project wijzigen
+PUT {{PortfolioBackend_HostAddress}}/api/projects/1
+Content-Type: application/json
+
+{
+  "titel": "Portfolio website (v2)",
+  "beschrijving": "Bijgewerkte beschrijving",
+  "categorie": "Web",
+  "gitHubUrl": "https://github.com/voorbeeld/portfolio",
+  "datum": "2026-11-02T00:00:00"
+}
+
+### Project verwijderen
+DELETE {{PortfolioBackend_HostAddress}}/api/project

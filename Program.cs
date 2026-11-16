@@ -56,3 +56,4 @@ app.MapControllers();
 await DbSeeder.SeedAsync(app.Services, app.Configuration);
 
 app.Run();
+public partial class Program { }

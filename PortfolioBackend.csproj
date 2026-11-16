@@ -17,5 +17,10 @@
     <PackageReference Include="Swashbuckle.AspNetCore" Version="10.2.3" />
     <PackageReference Include="System.Security.Cryptography.Pkcs" Version="10.*" />
   </ItemGroup>
-
+<ItemGroup>
+    <Compile Remove="PortfolioBackend.Tests\**" />
+    <Content Remove="PortfolioBackend.Tests\**" />
+    <EmbeddedResource Remove="PortfolioBackend.Tests\**" />
+    <None Remove="PortfolioBackend.Tests\**" />
+  </ItemGroup>
 </Project>

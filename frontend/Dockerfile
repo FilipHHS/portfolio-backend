@@ -8,6 +8,8 @@ RUN npm run build
 
 # 2. Statische bestanden serveren met Nginx
 FROM nginx:alpine
-COPY nginx.conf /etc/nginx/conf.d/default.conf
+# De nginx-image vult ${API_URL} in bij het opstarten
+COPY nginx.conf /etc/nginx/templates/default.conf.template
+ENV API_URL=http://api:8080
 COPY --from=build /app/dist /usr/share/nginx/html
 EXPOSE 80

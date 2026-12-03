@@ -1,4 +1,4 @@
-﻿using System.Net;
+using System.Net;
 using System.Net.Http.Json;
 using Microsoft.AspNetCore.Mvc.Testing;
 using PortfolioBackend.DTOs;
@@ -56,6 +56,50 @@ public class ApiIntegrationTests : IClassFixture<CustomWebApplicationFactory>
         // Assert
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
         Assert.True(response.Headers.Contains("Set-Cookie"));
+    }
+
+    [Fact]
+    public async Task Me_Ingelogd_GeeftEmailEnRollen()
+    {
+        var client = await CreateAuthenticatedClientAsync("editor@test.nl", "Test123!");
+
+        var response = await client.GetAsync("/api/auth/me");
+
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        var body = await response.Content.ReadAsStringAsync();
+        Assert.Contains("editor@test.nl", body);
+        Assert.Contains("Editor", body);
+    }
+
+    [Fact]
+    public async Task Me_ZonderInloggen_Geeft401Unauthorized()
+    {
+        var client = _factory.CreateClient(new WebApplicationFactoryClientOptions { AllowAutoRedirect = false });
+
+        var response = await client.GetAsync("/api/auth/me");
+
+        Assert.Equal(HttpStatusCode.Unauthorized, response.StatusCode);
+    }
+
+    [Fact]
+    public async Task PostProject_LegeTitel_Geeft400MetErrors()
+    {
+        var client = await CreateAuthenticatedClientAsync("editor@test.nl", "Test123!");
+        var dto = new CreateProjectDto
+        {
+            Titel = "",
+            Beschrijving = "Beschrijving",
+            Categorie = "Web",
+            GitHubUrl = "https://github.com",
+            Datum = DateTime.UtcNow
+        };
+
+        var response = await client.PostAsJsonAsync("/api/projects", dto);
+
+        Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
+        var body = await response.Content.ReadAsStringAsync();
+        Assert.Contains("errors", body);
+        Assert.Contains("Titel", body);
     }
 
     // --- 2. AUTORISATIE TESTS (401 & 403) ---

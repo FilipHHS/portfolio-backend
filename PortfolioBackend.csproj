@@ -1,4 +1,4 @@
-﻿<Project Sdk="Microsoft.NET.Sdk.Web">
+<Project Sdk="Microsoft.NET.Sdk.Web">
 
   <PropertyGroup>
     <TargetFramework>net10.0</TargetFramework>
@@ -23,5 +23,9 @@
     <Content Remove="PortfolioBackend.Tests\**" />
     <EmbeddedResource Remove="PortfolioBackend.Tests\**" />
     <None Remove="PortfolioBackend.Tests\**" />
+    <Compile Remove="frontend\**" />
+    <Content Remove="frontend\**" />
+    <EmbeddedResource Remove="frontend\**" />
+    <None Remove="frontend\**" />
   </ItemGroup>
 </Project>

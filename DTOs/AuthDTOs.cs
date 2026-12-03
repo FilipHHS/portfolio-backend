@@ -1,4 +1,12 @@
+using System.ComponentModel.DataAnnotations;
+
 namespace PortfolioBackend.DTOs;
 
-public record RegisterDto(string Email, string Password);
-public record LoginDto(string Email, string Password);
+// Wachtwoordlengte/complexiteit controleert Identity zelf (zie Program.cs)
+public record RegisterDto(
+    [Required, EmailAddress] string Email,
+    [Required] string Password);
+
+public record LoginDto(
+    [Required, EmailAddress] string Email,
+    [Required] string Password);

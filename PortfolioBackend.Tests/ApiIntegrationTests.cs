@@ -15,15 +15,39 @@ public class ApiIntegrationTests : IClassFixture<CustomWebApplicationFactory>
         _factory = factory;
     }
 
-    private async Task<HttpClient> CreateAuthenticatedClientAsync(string email, string password)
+    // --- HULPFUNCTIES (CSRF) ---
+
+    private record CsrfResponse(string Token);
+
+    // Haalt een CSRF-token op en zet het als vaste header op de client
+    private static async Task AddCsrfTokenAsync(HttpClient client)
+    {
+        client.DefaultRequestHeaders.Remove("X-CSRF-TOKEN");
+        var csrf = await client.GetFromJsonAsync<CsrfResponse>("/api/security/csrf");
+        client.DefaultRequestHeaders.Add("X-CSRF-TOKEN", csrf!.Token);
+    }
+
+    // Client zonder login, maar met CSRF-token (voor register, login en de 401-test)
+    private async Task<HttpClient> CreateClientWithCsrfAsync()
     {
         var client = _factory.CreateClient(new WebApplicationFactoryClientOptions
         {
             AllowAutoRedirect = false,
             HandleCookies = true
         });
+        await AddCsrfTokenAsync(client);
+        return client;
+    }
+
+    // Ingelogde client met CSRF-token
+    private async Task<HttpClient> CreateAuthenticatedClientAsync(string email, string password)
+    {
+        var client = await CreateClientWithCsrfAsync();
         var loginRes = await client.PostAsJsonAsync("/api/auth/login", new LoginDto(email, password));
         loginRes.EnsureSuccessStatusCode();
+
+        // Het token hoort bij de gebruiker: na het inloggen een nieuw token ophalen
+        await AddCsrfTokenAsync(client);
         return client;
     }
 
@@ -33,7 +57,7 @@ public class ApiIntegrationTests : IClassFixture<CustomWebApplicationFactory>
     public async Task Register_NieuweGebruiker_GeeftOkEnStandaardRolGast()
     {
         // Arrange
-        var client = _factory.CreateClient();
+        var client = await CreateClientWithCsrfAsync();
         var dto = new RegisterDto("nieuw@test.nl", "Welkom123!");
 
         // Act
@@ -47,7 +71,7 @@ public class ApiIntegrationTests : IClassFixture<CustomWebApplicationFactory>
     public async Task Login_GeldigeGegevens_GeeftAuthenticatieCookie()
     {
         // Arrange
-        var client = _factory.CreateClient();
+        var client = await CreateClientWithCsrfAsync();
         var dto = new LoginDto("editor@test.nl", "Test123!");
 
         // Act
@@ -108,7 +132,7 @@ public class ApiIntegrationTests : IClassFixture<CustomWebApplicationFactory>
     public async Task PostProject_ZonderInloggen_Geeft401Unauthorized()
     {
         // Arrange
-        var client = _factory.CreateClient();
+        var client = await CreateClientWithCsrfAsync();
         var dto = new CreateProjectDto
         {
             Titel = "Test",
@@ -144,7 +168,23 @@ public class ApiIntegrationTests : IClassFixture<CustomWebApplicationFactory>
         Assert.Equal(HttpStatusCode.Forbidden, response.StatusCode);
     }
 
-    // --- 3. PROJECTS VOLLEDIGE CRUD + DATA-EFFECT (Editor & Admin) ---
+    // --- 3. CSRF-BESCHERMING ---
+
+    [Fact]
+    public async Task Login_ZonderCsrfToken_Geeft400BadRequest()
+    {
+        // Arrange: client zonder CSRF-token
+        var client = _factory.CreateClient();
+        var dto = new LoginDto("editor@test.nl", "Test123!");
+
+        // Act
+        var response = await client.PostAsJsonAsync("/api/auth/login", dto);
+
+        // Assert: de antiforgery-filter weigert het verzoek
+        Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
+    }
+
+    // --- 4. PROJECTS VOLLEDIGE CRUD + DATA-EFFECT (Editor & Admin) ---
 
     [Fact]
     public async Task Projects_VolledigeCrudFlow_AlsEditorEnAdmin_WerktEnPastDataAan()
@@ -206,7 +246,7 @@ public class ApiIntegrationTests : IClassFixture<CustomWebApplicationFactory>
         Assert.Equal(HttpStatusCode.NotFound, afterDelete.StatusCode);
     }
 
-    // --- 4. BLOGPOSTS VOLLEDIGE CRUD + DATA-EFFECT ---
+    // --- 5. BLOGPOSTS VOLLEDIGE CRUD + DATA-EFFECT ---
 
     [Fact]
     public async Task Blogposts_VolledigeCrudFlow_AlsEditor_WerktEnPastDataAan()
@@ -260,7 +300,7 @@ public class ApiIntegrationTests : IClassFixture<CustomWebApplicationFactory>
         Assert.Equal(HttpStatusCode.NotFound, afterDelete.StatusCode);
     }
 
-    // --- 5. FOUTAFHANDELING (404 & Ongeldige invoer 400) ---
+    // --- 6. FOUTAFHANDELING (404 & Ongeldige invoer 400) ---
 
     [Fact]
     public async Task GetProject_OnbekendId_Geeft404NotFound()
@@ -278,9 +318,9 @@ public class ApiIntegrationTests : IClassFixture<CustomWebApplicationFactory>
     [Fact]
     public async Task Register_OngeldigWachtwoord_Geeft400BadRequest()
     {
-        // Arrange
-        var client = _factory.CreateClient();
-        var dto = new RegisterDto("zwak@test.nl", "123"); // Te kort, mist cijfer/lengte
+        // Arrange: mét token, zodat de 400 echt door het zwakke wachtwoord komt
+        var client = await CreateClientWithCsrfAsync();
+        var dto = new RegisterDto("zwak@test.nl", "123"); // Te kort, mist kleine letter
 
         // Act
         var response = await client.PostAsJsonAsync("/api/auth/register", dto);

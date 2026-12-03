@@ -4,7 +4,7 @@ async function errorMessage(response) {
   if (response.status === 400) {
     try {
       const data = await response.json()
-      // Modelvalidatie (stap 1b) geeft { errors: { Veld: [...] } }, Identity geeft [{ description }]
+      // Modelvalidatie geeft { errors: { Veld: [...] } }, Identity geeft [{ description }]
       if (data.errors) return Object.values(data.errors).flat().join(' ')
       if (Array.isArray(data)) return data.map((e) => e.description).join(' ')
     } catch {
@@ -15,12 +15,31 @@ async function errorMessage(response) {
   return `Er ging iets mis (status ${response.status}). Probeer het later opnieuw.`
 }
 
+// Haalt bij de API een vers CSRF-token op. De API zet daarbij ook de antiforgery-cookie.
+async function getCsrfToken() {
+  const response = await fetch('/api/security/csrf', {
+    credentials: 'include',
+    cache: 'no-store',
+  })
+  const { token } = await response.json()
+  return token
+}
+
 export async function apiRequest(path, { body, signal, ...options } = {}) {
+  const method = (options.method ?? 'GET').toUpperCase()
+  const headers = {}
+
+  if (body !== undefined) headers['Content-Type'] = 'application/json'
+
+  // Bij POST, PUT en DELETE stuurt de client het CSRF-token mee in een header
+  if (method !== 'GET') headers['X-CSRF-TOKEN'] = await getCsrfToken()
+
   const response = await fetch(`/api${path}`, {
     ...options,
+    method,
     credentials: 'include',
     signal,
-    headers: body !== undefined ? { 'Content-Type': 'application/json' } : undefined,
+    headers,
     body: body !== undefined ? JSON.stringify(body) : undefined,
   })
 

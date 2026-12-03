@@ -72,6 +72,12 @@ app.UseHttpsRedirection();
 app.UseAuthentication();
 app.UseAuthorization();
 app.MapControllers();
+// Tabellen aanmaken/bijwerken bij opstarten (lege database in Docker/Azure); de tests gebruiken InMemory
+using (var scope = app.Services.CreateScope())
+{
+    var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
+    if (db.Database.IsRelational()) await db.Database.MigrateAsync();
+}
 await DbSeeder.SeedAsync(app.Services, app.Configuration);
 
 app.Run();

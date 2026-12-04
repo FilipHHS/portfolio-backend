@@ -40,7 +40,7 @@ export default function App() {
       </main>
 
       <footer>
-        <p>© {new Date().getFullYear()} Portfolio</p>
+        <p>© {new Date().getFullYear()} Portfolio · Filip Wisniowski · versie 2</p>
       </footer>
     </>
   )
